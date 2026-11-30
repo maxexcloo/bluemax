@@ -7,6 +7,11 @@ name: bluemax-ucore
 modules:
   - type: script
     snippets:
+      - |
+        if [ "$(firewall-offline-cmd --get-default-zone)" != public ]; then
+          firewall-offline-cmd --set-default-zone=public
+        fi
+      - firewall-offline-cmd --zone=public --remove-service-from-zone=mdns
       - ln -sf ../usr/share/zoneinfo/Australia/Sydney /etc/localtime
       - mkdir -p /var/usrlocal/bin
   - type: dnf
