@@ -68,9 +68,9 @@ jobs:
       - name: Set Up Docker
         uses: docker/setup-docker-action@v5
         with:
+          # BlueBuild selects the builder by this name.
+          context: bluebuild
           daemon-config: '{"features":{"containerd-snapshotter":true}}'
-      - name: Load BlueBuild Images Locally
-        run: docker buildx create --name bluebuild --driver docker-container --driver-opt default-load=true
       - name: Build Image
         uses: blue-build/github-action@v1
         with:
