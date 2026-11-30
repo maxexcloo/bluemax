@@ -69,11 +69,30 @@ def gamescope_modes():
     return run("xprop", "-root", "GAMESCOPE_DISPLAY_MODE_LIST_EXTERNAL")
 
 
+def kde_output(name):
+    outputs = json.loads(run("kscreen-doctor", "--json"))["outputs"]
+    return next(
+        (output for output in outputs if output["name"] == name and output["enabled"]),
+        None,
+    )
+
+
+def kde_mode_settings(mode):
+    return {"size": mode["size"], "refreshRate": mode["refreshRate"]}
+
+
 def restore_kde():
-    if kde_state.exists():
-        saved = json.loads(kde_state.read_text())
-        run("kscreen-doctor", f"output.{saved['output']}.mode.{saved['mode']}")
-        kde_state.unlink()
+    if not kde_state.exists():
+        return
+    saved = json.loads(kde_state.read_text())
+    output = kde_output(saved["output"])
+    if output is None:
+        return
+    for mode in output["modes"]:
+        if kde_mode_settings(mode) == saved["mode"]:
+            run("kscreen-doctor", f"output.{output['name']}.mode.{mode['id']}")
+            kde_state.unlink()
+            return
 
 
 with (runtime / "polaris-display-mode.lock").open("w") as lock:
@@ -114,11 +133,8 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
             restore_kde()
         sys.exit(0)
     if kde:
-        outputs = json.loads(run("kscreen-doctor", "--json"))["outputs"]
         # DP-3 is the owner's dock output; other connectors are left unchanged.
-        output = next(
-            (o for o in outputs if o["name"] == "DP-3" and o["enabled"]), None
-        )
+        output = kde_output("DP-3")
         if output is None:
             keep_display(
                 "KDE output DP-3 is unavailable; leaving the display unchanged"
@@ -134,8 +150,17 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
             )
         mode = min(modes, key=lambda m: rate_preference(m["refreshRate"], fps))
         if not kde_state.exists():
+            previous = next(
+                (m for m in output["modes"] if m["id"] == output["currentModeId"]), None
+            )
+            if previous is None:
+                keep_display(
+                    "KDE current mode unavailable; leaving the display unchanged"
+                )
             kde_state.write_text(
-                json.dumps({"mode": output["currentModeId"], "output": output["name"]})
+                json.dumps(
+                    {"mode": kde_mode_settings(previous), "output": output["name"]}
+                )
             )
         run("kscreen-doctor", f"output.{output['name']}.mode.{mode['id']}")
         print(f"KDE display: {mode['name']}; stream: {fps:g} FPS", flush=True)
