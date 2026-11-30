@@ -9,15 +9,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-if len(sys.argv) != 2 or sys.argv[1] not in ("apply", "restore"):
-    sys.exit("Usage: polaris-display-mode apply|restore")
+if len(sys.argv) != 2 or sys.argv[1] not in ("apply", "restore", "restore-kde"):
+    sys.exit("Usage: polaris-display-mode apply|restore|restore-kde")
 
 action = sys.argv[1]
 runtime = Path(os.environ["XDG_RUNTIME_DIR"])
 gamescope_state = runtime / "polaris-display-mode.saved"
 kde_state = runtime / "polaris-display-mode-kde.saved"
 mode_file = Path.home() / ".config/gamescope/modes.cfg"
-env = dict(os.environ, DISPLAY=":0")
+env = os.environ.copy()
+if action != "restore-kde":
+    env["DISPLAY"] = ":0"
 if action == "apply":
     width = int(os.environ["POLARIS_CLIENT_WIDTH"])
     height = int(os.environ["POLARIS_CLIENT_HEIGHT"])
@@ -67,8 +69,19 @@ def gamescope_modes():
     return run("xprop", "-root", "GAMESCOPE_DISPLAY_MODE_LIST_EXTERNAL")
 
 
+def restore_kde():
+    if kde_state.exists():
+        saved = json.loads(kde_state.read_text())
+        run("kscreen-doctor", f"output.{saved['output']}.mode.{saved['mode']}")
+        kde_state.unlink()
+
+
 with (runtime / "polaris-display-mode.lock").open("w") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
+    if action == "restore-kde":
+        restore_kde()
+        sys.exit(0)
+
     # The service can outlive a switch between Game Mode and KDE.
     session = dict(
         line.split("=", 1)
@@ -97,10 +110,8 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
                                 f"Could not refresh Gamescope: {error}", file=sys.stderr
                             )
             gamescope_state.unlink()
-        if kde and kde_state.exists():
-            saved = json.loads(kde_state.read_text())
-            run("kscreen-doctor", f"output.{saved['output']}.mode.{saved['mode']}")
-            kde_state.unlink()
+        if kde:
+            restore_kde()
         sys.exit(0)
     if kde:
         outputs = json.loads(run("kscreen-doctor", "--json"))["outputs"]
