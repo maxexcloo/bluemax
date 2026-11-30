@@ -48,6 +48,9 @@ def write_gamescope_modes(text):
     temporary = mode_file.with_suffix(".polaris-tmp")
     temporary.write_text(text)
     temporary.replace(mode_file)
+
+
+def nudge_gamescope():
     run(
         "xprop",
         "-root",
@@ -58,6 +61,10 @@ def write_gamescope_modes(text):
         "GAMESCOPE_DISPLAY_MODE_NUDGE",
         "1",
     )
+
+
+def gamescope_modes():
+    return run("xprop", "-root", "GAMESCOPE_DISPLAY_MODE_LIST_EXTERNAL")
 
 
 with (runtime / "polaris-display-mode.lock").open("w") as lock:
@@ -72,12 +79,30 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
         if key in session:
             env[key] = session[key]
     kde = "KDE" in env.get("XDG_CURRENT_DESKTOP", "")
-    if action == "restore" and kde and kde_state.exists():
-        saved = json.loads(kde_state.read_text())
-        run("kscreen-doctor", f"output.{saved['output']}.mode.{saved['mode']}")
-        kde_state.unlink()
+    if action == "restore":
+        if gamescope_state.exists():
+            saved = gamescope_state.read_text()
+            if mode_file.exists():
+                prefix = saved.rsplit(":", 1)[0] + ":"
+                current = mode_file.read_text()
+                line = mode_line(current, prefix)
+                if line is not None and line != saved:
+                    write_gamescope_modes(current.replace(line, saved, 1))
+                    if not kde:
+                        try:
+                            if " = " in gamescope_modes():
+                                nudge_gamescope()
+                        except subprocess.SubprocessError as error:
+                            print(
+                                f"Could not refresh Gamescope: {error}", file=sys.stderr
+                            )
+            gamescope_state.unlink()
+        if kde and kde_state.exists():
+            saved = json.loads(kde_state.read_text())
+            run("kscreen-doctor", f"output.{saved['output']}.mode.{saved['mode']}")
+            kde_state.unlink()
         sys.exit(0)
-    if action == "apply" and kde:
+    if kde:
         outputs = json.loads(run("kscreen-doctor", "--json"))["outputs"]
         # DP-3 is the owner's dock output; other connectors are left unchanged.
         output = next(
@@ -104,16 +129,6 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
         run("kscreen-doctor", f"output.{output['name']}.mode.{mode['id']}")
         print(f"KDE display: {mode['name']}; stream: {fps:g} FPS", flush=True)
         sys.exit(0)
-    if action == "restore":
-        if gamescope_state.exists():
-            saved = gamescope_state.read_text()
-            prefix = saved.rsplit(":", 1)[0] + ":"
-            current = mode_file.read_text()
-            line = mode_line(current, prefix)
-            if line is not None:
-                write_gamescope_modes(current.replace(line, saved, 1))
-            gamescope_state.unlink()
-        sys.exit(0)
     if not mode_file.exists():
         keep_display("No Gamescope modes file; leaving the display unchanged")
     try:
@@ -129,7 +144,7 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
     line = mode_line(original, prefix)
     if line is None:
         keep_display("No saved Gamescope mode; leaving the display unchanged")
-    modes = run("xprop", "-root", "GAMESCOPE_DISPLAY_MODE_LIST_EXTERNAL")
+    modes = gamescope_modes()
     rates = [
         int(rate)
         for w, h, rate in re.findall(r"(\d+)x(\d+)@(\d+)", modes)
@@ -143,4 +158,5 @@ with (runtime / "polaris-display-mode.lock").open("w") as lock:
         gamescope_state.write_text(line)
     replacement = f"{prefix}{width}x{height}@{rate} {suffix}"
     write_gamescope_modes(original.replace(line, replacement, 1))
+    nudge_gamescope()
     print(f"Host display: {width}x{height}@{rate}; stream: {fps:g} FPS", flush=True)
