@@ -65,14 +65,48 @@ jobs:
       matrix:
         recipe: ${{ fromJSON(needs.prepare.outputs.recipes) }}
     steps:
+      - name: Set Up Docker
+        uses: docker/setup-docker-action@v5
+        with:
+          daemon-config: '{"features":{"containerd-snapshotter":true}}'
+      - name: Load BlueBuild Images Locally
+        run: docker buildx create --name bluebuild --driver docker-container --driver-opt default-load=true
       - name: Build Image
         uses: blue-build/github-action@v1
         with:
-          cosign_private_key: ${{ github.ref == 'refs/heads/main' && secrets.SIGNING_SECRET || '' }}
+          cosign_private_key: ""
           pr_event_number: ${{ github.event.number }}
-          push: ${{ github.ref == 'refs/heads/main' }}
+          push: false
           recipe: ${{ matrix.recipe }}.yaml
           registry_token: ${{ github.token }}
+      - id: smoke
+        name: Smoke Test Image
+        shell: bash
+        env:
+          RECIPE: ${{ matrix.recipe }}
+        run: |
+          name=$(yq -er '.name' "recipes/${RECIPE}.yaml")
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${name}"
+          ref=$(docker image ls --format '{{.Repository}}:{{.Tag}}' "$image" | sed -n '1p')
+          docker run --rm --pull=never --network=none --entrypoint /usr/bin/bash "$ref" -ec '
+            bootc --version
+            cloudflared --version
+          '
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+      - name: Publish & Sign Image
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          COSIGN_PASSWORD: ""
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ${{ steps.smoke.outputs.image }}
+        run: |
+          printf '%s\n' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_REPOSITORY_OWNER" --password-stdin
+          docker image push --all-tags "$IMAGE"
+          digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$IMAGE:latest")
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY --new-bundle-format=false --use-signing-config=false --recursive "$IMAGE@$digest"
+          cosign verify --key cosign.pub "$IMAGE@$digest"
 
   check:
     if: always()
