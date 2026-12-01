@@ -1,0 +1,2 @@
+# The shipped display script has no .py extension.
+extend-include = ["files/bazzite/usr/bin/polaris-display-mode"]
