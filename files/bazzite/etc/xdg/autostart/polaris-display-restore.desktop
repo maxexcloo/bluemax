@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Restore Polaris Display Mode
-Exec=/usr/bin/polaris-display-mode restore-kde
-OnlyShowIn=KDE;
-NoDisplay=true

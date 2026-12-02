@@ -28,7 +28,7 @@ jobs:
       - name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
-          tools: actionlint node@24 npm:renovate oxfmt ruff shellcheck
+          tools: actionlint node@24 npm:renovate oxfmt shellcheck
       - name: Run Checks
         run: mise run check
       - name: Check Shipped Shell Script
@@ -85,9 +85,18 @@ jobs:
           name=$(yq -er '.name' "recipes/${RECIPE}.yaml")
           image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${name}"
           ref=$(docker image ls --format '{{.Repository}}:{{.Tag}}' "$image" | sed -n '1p')
-          docker run --rm --pull=never --network=none --entrypoint /usr/bin/bash "$ref" -ec '
+          docker run --rm --pull=never --network=none -e RECIPE --entrypoint /usr/bin/bash "$ref" -ec '
             bootc --version
             cloudflared --version
+            if [[ "$RECIPE" == bazzite ]]; then
+              punktfunk-host --version
+              rpm -q punktfunk-gamescope punktfunk-scripting punktfunk-web
+              for unit in punktfunk-{host,scripting,web}.service; do
+                systemctl --global is-enabled "$unit"
+              done
+              firewall-offline-cmd --query-service=punktfunk-native
+              firewall-offline-cmd --query-service=punktfunk-web
+            fi
           '
           echo "image=$image" >> "$GITHUB_OUTPUT"
       - name: Publish & Sign Image

@@ -20,12 +20,15 @@ modules:
       cleanup: true
       files:
         - https://pkg.cloudflare.com/cloudflared.repo
-        - https://repo.papi-ux.com/fedora/polaris.repo
+        - punktfunk.repo
     install:
       packages:
         - cloudflared
         - kde-partitionmanager
-        - polaris
+        - punktfunk
+        - punktfunk-gamescope
+        - punktfunk-scripting
+        - punktfunk-web
     remove:
       packages:
         - "*rom-properties*"
@@ -37,12 +40,15 @@ modules:
         - kwrite
         - lutris
         - webapp-manager
-  - type: files
-    files:
-      - destination: /
-        source: bazzite
+  - type: systemd
+    user:
+      enabled:
+        - punktfunk-host.service
+        - punktfunk-scripting.service
+        - punktfunk-web.service
   - type: script
     snippets:
+      - firewall-offline-cmd --add-service=punktfunk-native --add-service=punktfunk-web
       - |
         for desktop_entry in \
           /usr/share/applications/bazzite-documentation.desktop \
@@ -52,5 +58,4 @@ modules:
           /usr/share/applications/steam.desktop; do
           desktop-file-edit --set-key=NoDisplay --set-value=true "$desktop_entry"
         done
-  - type: initramfs
   - type: signing
