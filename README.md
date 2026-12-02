@@ -53,13 +53,11 @@ To rebase an existing Fedora Atomic installation, replace `IMAGE` with
 
 ## Streaming
 
-On the Bazzite image, enable lingering once so Polaris keeps running when you
-switch between Game Mode and Desktop Mode; an active stream still drops at the
-switch, so reconnect afterwards:
-
-```bash
-sudo loginctl enable-linger "$USER"
-```
+In Desktop Mode, [install Punktfunk from Bazzite Portal](https://docs.bazzite.gg/Advanced/Punktfunk/)
+and pair your devices. In the Punktfunk client, use a
+[screen preset](https://docs.punktfunk.unom.io/docs/client-settings#host-screen-in-a-preset)
+with **Only screen** for a client-sized session, or select the TV's connector
+to mirror the running session.
 
 The optional [streaming EDID](files/bazzite/usr/lib/firmware/edid/streaming.bin)
 adds display modes for compatible external displays. Regenerate it with

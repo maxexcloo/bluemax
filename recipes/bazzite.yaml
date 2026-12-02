@@ -20,12 +20,10 @@ modules:
       cleanup: true
       files:
         - https://pkg.cloudflare.com/cloudflared.repo
-        - https://repo.papi-ux.com/fedora/polaris.repo
     install:
       packages:
         - cloudflared
         - kde-partitionmanager
-        - polaris
     remove:
       packages:
         - "*rom-properties*"
