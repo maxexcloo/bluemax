@@ -31,8 +31,6 @@ jobs:
           tools: actionlint node@24 npm:renovate oxfmt shellcheck
       - name: Run Checks
         run: mise run check
-      - name: Check Shipped Shell Script
-        run: shellcheck files/ucore/usr/lib/NetworkManager/dispatcher.d/50-tailscale-udp-gro
 
   prepare:
     name: Prepare
