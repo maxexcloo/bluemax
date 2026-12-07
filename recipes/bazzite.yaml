@@ -19,14 +19,12 @@ modules:
     repos:
       cleanup: true
       files:
-        - https://mise.jdx.dev/rpm/mise.repo
         - https://pkg.cloudflare.com/cloudflared.repo
         - punktfunk.repo
     install:
       packages:
         - cloudflared
         - kde-partitionmanager
-        - mise
         - punktfunk
         - punktfunk-gamescope
         - punktfunk-scripting
