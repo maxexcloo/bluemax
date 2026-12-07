@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   cancel-in-progress: true
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: build-${{ github.ref }}
 
 jobs:
   checks:
