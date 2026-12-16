@@ -3,16 +3,6 @@
 Bluemax builds my personal [Bazzite](https://bazzite.gg/) Deck image for gaming
 and a [uCore](https://projectucore.org/) image for homelab servers.
 
-## Building
-
-On an x86-64 Linux host with
-[BlueBuild](https://github.com/blue-build/cli#installation) and a supported
-container engine installed, build locally without publishing:
-
-```bash
-bluebuild build recipes/bazzite.yaml
-```
-
 ## Development
 
 Install the [shared Mise configuration](https://github.com/maxexcloo/dotfiles#shared-tools--tasks)
