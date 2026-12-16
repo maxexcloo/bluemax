@@ -13,4 +13,6 @@
 ## Verification
 
 - Run `mise run check`, and `bluebuild validate` on each changed
-  `recipes/*.yaml`, then confirm the CI image builds.
+  `recipes/*.yaml`.
+- Never build images locally. Verify builds with the Build workflow; pull
+  requests and dispatches from a branch build without publishing.
