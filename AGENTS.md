@@ -1,18 +1,5 @@
 # AGENTS.md
 
-## Structure
-
-- Keep `cosign.pub` at the repository root as required by BlueBuild.
-- `files/<recipe>/` ships in that recipe; `files/dnf/` holds repo files for the
-  `dnf` module.
-- Recipe filenames describe source organisation; their `name` fields are published
-  image identities. Preserve those names unless migrating their consumers.
-- Cloudflared's RPM scripts need `/var/usrlocal/bin` created before installation
-  because Atomic images symlink `/usr/local` there.
-
-## Verification
-
-- Run `mise run check`, and `bluebuild validate` on each changed
-  `recipes/*.yaml`.
-- Verify builds with the Build workflow; pull requests and dispatches from a
-  branch build without publishing.
+- Keep `cosign.pub` at the repository root (required by BlueBuild).
+- Preserve recipe `name` fields (`bluemax-bazzite`, `bluemax-ucore`); they are published GHCR image names used by hosts and Homelab.
+- Run `mise run check` locally; verify image builds through the Build workflow (pull requests and branch dispatches build without publishing).

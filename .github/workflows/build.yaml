@@ -32,25 +32,9 @@ jobs:
       - name: Run Checks
         run: mise run check
 
-  prepare:
-    name: Prepare
-    runs-on: ubuntu-latest
-    outputs:
-      recipes: ${{ steps.recipes.outputs.recipes }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - id: recipes
-        name: Discover Recipes
-        run: |
-          recipes=$(find recipes -maxdepth 1 -name '*.yaml' | sed 's|^recipes/||; s|\.yaml$||' | sort | jq -Rnc '[inputs]')
-          echo "recipes=$recipes" >> "$GITHUB_OUTPUT"
-
   build:
     name: Build ${{ matrix.recipe }}
-    needs: [checks, prepare]
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -58,14 +42,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: ${{ fromJSON(needs.prepare.outputs.recipes) }}
+        recipe: [bazzite, ucore]
     steps:
       - name: Set Up Docker
         uses: docker/setup-docker-action@v5
         with:
           # BlueBuild selects the builder by this name.
           context: bluebuild
-          daemon-config: '{"features":{"containerd-snapshotter":true}}'
       - name: Build Image
         uses: blue-build/github-action@v1
         with:
@@ -116,7 +99,7 @@ jobs:
     if: always()
     name: Check
     runs-on: ubuntu-latest
-    needs: [checks, prepare, build]
+    needs: [checks, build]
     steps:
       - name: Verify Checks & Builds
         run: test "$FAILED" = false
