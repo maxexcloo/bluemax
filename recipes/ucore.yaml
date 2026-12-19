@@ -38,5 +38,4 @@ modules:
         - tailscaled.service
       masked:
         - cockpit.service
-        - cockpit.socket
   - type: signing
