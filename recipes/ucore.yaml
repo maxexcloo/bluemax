@@ -11,6 +11,7 @@ modules:
         if [ "$(firewall-offline-cmd --get-default-zone)" != public ]; then
           firewall-offline-cmd --set-default-zone=public
         fi
+      - firewall-offline-cmd --zone=public --remove-service-from-zone=cockpit
       - firewall-offline-cmd --zone=public --remove-service-from-zone=mdns
       - firewall-offline-cmd --zone=trusted --add-interface=tailscale0
       - ln -sf ../usr/share/zoneinfo/Australia/Sydney /etc/localtime
