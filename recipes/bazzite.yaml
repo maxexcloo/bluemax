@@ -14,6 +14,7 @@ modules:
           - net.retrodeck.retrodeck
   - type: script
     snippets:
+      # Cloudflared's RPM scripts expect /usr/local/bin (symlinked to /var/usrlocal/bin).
       - mkdir -p /var/usrlocal/bin
   - type: dnf
     repos:
