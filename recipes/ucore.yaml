@@ -28,6 +28,8 @@ modules:
         - cloudflared
         - fish
         - mise
+        # Undeclared dependency of setroubleshoot-plugins (catchall_boolean).
+        - python3-six
         - syncthing
   - type: files
     files:
