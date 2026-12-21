@@ -17,6 +17,7 @@ modules:
       - ln -sf ../usr/share/zoneinfo/Australia/Sydney /etc/localtime
       # Cloudflared's RPM scripts expect /usr/local/bin (symlinked to /var/usrlocal/bin).
       - mkdir -p /var/usrlocal/bin
+      - semodule --noreload -i /tmp/files/selinux/bluemax_sshd_session.cil
   - type: dnf
     repos:
       cleanup: true
@@ -35,9 +36,6 @@ modules:
     files:
       - destination: /
         source: ucore
-  - type: script
-    snippets:
-      - semodule --noreload -i /usr/share/selinux/packages/bluemax/bluemax_sshd_session.cil
   - type: systemd
     system:
       enabled:
