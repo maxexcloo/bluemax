@@ -1,0 +1,2 @@
+;; OpenSSH 10.6 sshd-session opens each parent of ~/.ssh/agent to create it; Fedora policy lacks read on /home.
+(allow sshd_session_t home_root_t (dir (read)))

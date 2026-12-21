@@ -35,6 +35,9 @@ modules:
     files:
       - destination: /
         source: ucore
+  - type: script
+    snippets:
+      - semodule --noreload -i /usr/share/selinux/packages/bluemax/bluemax_sshd_session.cil
   - type: systemd
     system:
       enabled:
