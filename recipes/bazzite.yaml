@@ -41,6 +41,9 @@ modules:
         - lutris
         - webapp-manager
   - type: systemd
+    system:
+      enabled:
+        - uupd.timer
     user:
       enabled:
         - punktfunk-host.service
