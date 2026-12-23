@@ -12,12 +12,7 @@ modules:
           - com.github.zocker_160.SyncThingy
           - com.steamgriddb.steam-rom-manager
           - net.retrodeck.retrodeck
-  - type: script
-    snippets:
-      # Cloudflared's RPM scripts expect /usr/local/bin (symlinked to /var/usrlocal/bin).
-      - mkdir -p /var/usrlocal/bin
-      - semodule --noreload -i /tmp/files/selinux/bluemax_sshd_session.cil
-      - curl -fsSL https://github.com/henrygd/beszel/releases/latest/download/beszel-agent_linux_amd64_glibc.tar.gz | tar -xz -C /usr/bin beszel-agent
+  - from-file: shared.yaml
   - type: dnf
     repos:
       cleanup: true
