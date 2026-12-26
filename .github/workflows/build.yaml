@@ -28,7 +28,7 @@ jobs:
       - name: Set Up Shared Tools & Tasks
         uses: maxexcloo/dotfiles/.github/actions/mise@main
         with:
-          tools: arbitre node npm:renovate oxfmt shellcheck
+          tools: arbitre node oxfmt shellcheck
       - name: Run Checks
         run: mise run check
 
