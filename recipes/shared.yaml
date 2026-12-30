@@ -4,7 +4,7 @@ modules:
     snippets:
       - |
         # renovate: datasource=github-releases depName=henrygd/beszel
-        version=v0.21.2
+        version=v0.22.0
         archive=beszel-agent_linux_amd64_glibc.tar.gz
         base_url="https://github.com/henrygd/beszel/releases/download/${version}"
         tmp_dir=$(mktemp -d)
