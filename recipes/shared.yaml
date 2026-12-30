@@ -16,3 +16,13 @@ modules:
       # Cloudflared's RPM scripts expect /usr/local/bin (symlinked to /var/usrlocal/bin).
       - mkdir -p /var/usrlocal/bin
       - semodule --noreload -i /tmp/files/selinux/bluemax_sshd_session.cil
+  - type: dnf
+    repos:
+      cleanup: true
+      files:
+        - https://mise.jdx.dev/rpm/mise.repo
+        - https://pkg.cloudflare.com/cloudflared.repo
+    install:
+      packages:
+        - cloudflared
+        - mise

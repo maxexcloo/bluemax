@@ -17,16 +17,9 @@ modules:
       - firewall-offline-cmd --zone=trusted --add-interface=tailscale0
       - ln -sf ../usr/share/zoneinfo/Australia/Sydney /etc/localtime
   - type: dnf
-    repos:
-      cleanup: true
-      files:
-        - https://mise.jdx.dev/rpm/mise.repo
-        - https://pkg.cloudflare.com/cloudflared.repo
     install:
       packages:
-        - cloudflared
         - fish
-        - mise
         # Undeclared dependency of setroubleshoot-plugins (catchall_boolean).
         - python3-six
         - syncthing
